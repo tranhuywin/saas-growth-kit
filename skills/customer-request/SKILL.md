@@ -32,7 +32,7 @@ Only asking about something that exists, or a plain bug: skip phases 2-4, fix th
 
 ## Phase 2: PM and BA (parallel)
 
-Spawn both in one message. If the project has PM / business-analysis / designer agents (growth.md "Agents"), use those; otherwise use general-purpose subagents with the same briefs. Each brief has: the verbatim request, the phase 1 table, customer context (plan, what was promised), the ledger row (how many asked, who pays), and the questions below. Do not put your conclusion in the brief.
+Spawn both in one message. Use the plugin agents `Product Manager` and `Business Strategist` (or the overrides named in growth.md "Agents"); if they are not available, use general-purpose subagents with the same briefs. Each brief has: the verbatim request, the phase 1 table, customer context (plan, what was promised), the ledger row (how many asked, who pays), and the questions below. Do not put your conclusion in the brief.
 
 - **PM:** Is it in scope per the product docs, or does it pull a later phase forward? Rewrite the request so it works for **every** user, not framed around this customer: what to do now, later, never. Effect on other plans/tiers, on end users who have no account, on running flows. Numbered, testable acceptance criteria.
 - **BA:** How do competitors do this (flow, who decides, limits; cite sources)? Is it worth it: how many leads/customers of this kind will need it, does it help win or keep this one? Effect on price and plan limits.
@@ -50,7 +50,7 @@ Merge PM and BA into 2-4 options with `AskUserQuestion` (recommended first, mark
 
 ## Phase 4: Design and build
 
-1. New screen or layout: designer agent writes a contract into the design docs dir first (project convention: design before build). Brief: PM rewrite + acceptance criteria + founder decision.
+1. New screen or layout: the `Product Designer` agent writes a contract into the design docs dir first (project convention: design before build). Brief: PM rewrite + acceptance criteria + founder decision.
 2. New table or column: a migration that drops or changes a column type needs the founder's approval (see Ship process).
 3. Build with a subagent if growth.md says to (and on the model it names); the main session plans and reviews. Brief: contract, acceptance criteria, relevant files, and the items in [references/qa-checklist.md](references/qa-checklist.md) to keep from the start.
 

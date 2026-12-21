@@ -1,6 +1,6 @@
 # saas-growth-kit
 
-A Claude Code plugin with five growth skills for micro-SaaS founders. They were built and tested inside one product and generalized so one founder can reuse them across many.
+A Claude Code plugin that gives every new micro-SaaS project the same base: five growth skills, a set of marketing skills and three product agents. The growth skills and the designer agent were built and tested inside one product and generalized so one founder can reuse them across many.
 
 | Skill | What it does |
 |---|---|
@@ -9,6 +9,20 @@ A Claude Code plugin with five growth skills for micro-SaaS founders. They were 
 | `inbox-triage` | Read-only pass over the mailbox: classifies bounces, opt-outs, replies, support and billing mail, updates lead statuses, reports what needs action |
 | `customer-request` | Full loop for a customer email: check against the product, PM + BA review, founder decision, design, build, QA, ship, drafted reply. Includes a support/billing branch |
 | `social-autopost` | Picks pages, writes titles and descriptions, uploads images and queues posts to Pinterest / Instagram / Threads / TikTok through Buffer |
+
+### Marketing skills
+
+`ai-seo`, `community-marketing`, `competitor-profiling`, `competitors`, `content-strategy`, `copy-editing`, `copywriting`, `cro`, `directory-submissions`, `emails`, `free-tools`, `lead-magnets`, `link-building`, `onboarding`, `programmatic-seo`, `schema`, `seo-audit`, `social` (from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), MIT) and `humanizer` (Siqi Chen, MIT). Copied unchanged so they can be re-synced with upstream. They read product context from `.claude/product-marketing.md` if it exists, otherwise they ask; pointing them at `.claude/growth.md` works too.
+
+### Product agents
+
+| Agent | Role |
+|---|---|
+| `Product Manager` | PRDs, roadmap, scope priority, GTM (from [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents), MIT) |
+| `Business Strategist` | Competitors, business model, pricing, unit economics (agency-agents, MIT) |
+| `Product Designer` | Per-screen design contract, build guide, PASS/HOLD finish gate. Reads users, surfaces and design system from growth.md `Design` |
+
+`customer-request` uses all three. Design work is better with [impeccable](https://github.com/pbakaus/impeccable), which is not bundled (it has its own installer, engine and hooks): `npx impeccable install --providers=claude --scope=project` in each project.
 
 **Every project fact lives in one file**, `.claude/growth.md` in the project that uses the plugin. Skills read it first and ask when a field is empty.
 

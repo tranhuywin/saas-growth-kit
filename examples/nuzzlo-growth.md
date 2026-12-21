@@ -124,6 +124,31 @@ Real values from the project the skills were built in. Copy the structure, not t
 - Places that state features or limits: `app/routes/home.tsx`, `app/lib/compare-pages.ts`, `app/routes/blog/`, `app/routes/dashboard/plan.tsx`, the upgrade sheet, Settings -> Team screen, `public/llms.txt`, `CLAUDE.md`, `docs/PRD.md`, `docs/design/`. Limit constants (e.g. `TEAM_SITTER_LIMIT` in `app/lib/plan.ts`) are reused in copy, never typed.
 - Agents: `Product Manager`, `Business Strategist` (BA), `Product Designer`
 
+## Design
+- Approved design system files: `docs/design-system.md` (logo, colours, Archivo font, contrast), `docs/DESIGN.md` (Key tags system), `docs/design/visual-system.md`, tokens in `app/app.css`. No hex in components; `brand-teal` never used for text. Every screen background is white paper; manila only on tags and pegboard buttons.
+- Mobile-first (390px first).
+- Users:
+  | User | Device & context | What they need from a screen |
+  |---|---|---|
+  | Sitter (primary, pays) | Phone browser, on the move, often one-handed, patchy mobile data | Today's visits, accept/decline fast, report card done in under 60 seconds |
+  | Pet owner (client, never signs up) | Taps an SMS/Instagram link, first visit, no account | Trust the sitter, book without friction, see their pet is happy |
+  | Prospective sitter (growth loop) | Sees "Powered by Nuzzlo" badge or lands from SEO tools | Understand the offer in one screen, start a free page |
+- Surfaces:
+  | Surface | Route | First-read object | Primary action |
+  |---|---|---|---|
+  | Sitter bio & booking | `/[username]` | Sitter face + services with prices + next free slot | Book a service |
+  | Intake & waiver | inside booking flow | Pet's critical info fields, then signature | Sign and send request |
+  | Booking confirmation | after submit | Request status + exact amount + sitter's payment handles | Pay via Venmo/Zelle/PayPal/CashApp |
+  | Sitter dashboard | `/dashboard` | Today's visits and pending requests | Accept / Decline |
+  | Report card editor | dashboard | Photo upload + status chips (fed, potty, meds, mood) | Publish and copy link |
+  | Report card page | `/r/[id]` | Pet photo + short warm summary of the visit | (owner) none; (visitor) badge -> sign up |
+  | Marketing & tools | `/`, `/tools/*` | What Nuzzlo is, $5/mo, vs Rover fees | Create free page |
+- Private data: lockbox/door codes, vet info and medication are visible only to the sitter. Never on `/r/[id]`, the public bio or a link preview.
+- Product-specific rules: owners never create an account (zero friction is a hard rule); compress images client-side before upload; the report card reads well before photos load; alt text on pet photos from pet name + status; button copy in plain US English, warm but not cute; the one bold element on the report card is the pet photo. Recurring bookings, GPS walk maps and reviews are later phases in `docs/PRODUCT.md`.
+- Forbidden here: paw-print clipart, cartoon dog mascots, bone icons as decoration; stock "happy dog with owner" hero when real sitter/pet photos can be used.
+- impeccable installed: yes (`.claude/skills/impeccable`; design hook in `.claude/settings.local.json`).
+
+
 ## Ship process
 - Steps: `pnpm lint` and `pnpm typecheck` pass; commit to `main` and `git push origin main`; if `drizzle/` has a new migration run `pnpm db:migrate:remote` before deploying; `pnpm deploy`. One developer, no branches, no staging: code done goes straight to production without asking again.
 - Needs founder approval before: a migration that drops or retypes a column; changing a price on Creem.

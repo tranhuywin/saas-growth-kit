@@ -89,7 +89,16 @@ Keep secrets out of this file: name the env var or file path where a secret live
 - PRD:
 - Design docs dir:
 - Other places that state features or limits and must stay in sync (pricing page, blog, FAQ, llms.txt, upgrade UI):
-- Agents the project has for PM / business analysis / design (names), or "none" to use general-purpose subagents:
+- Agents for PM / business analysis / design: the plugin ships `Product Manager`, `Business Strategist` (BA) and `Product Designer`; name project agents here only to override them:
+
+## Design (read by the Product Designer agent)
+- Approved design system files (tokens, fonts, colours), or empty if none yet:
+- Desktop-first or mobile-first:
+- Users (who, device and context, what they need from a screen):
+- Surfaces (screen, route, first-read object, primary action):
+- Private data that never appears on public pages or link previews:
+- Product-specific rules and forbidden defaults:
+- impeccable installed (`npx impeccable install --providers=claude --scope=project`): yes / no
 
 ## Ship process
 - Steps from "code done" to production (lint, typecheck, commit target, migration, deploy):
