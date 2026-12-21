@@ -12,7 +12,7 @@ A Claude Code plugin that gives every new micro-SaaS project the same base: five
 
 ### Marketing skills
 
-`ai-seo`, `community-marketing`, `competitor-profiling`, `competitors`, `content-strategy`, `copy-editing`, `copywriting`, `cro`, `directory-submissions`, `emails`, `free-tools`, `lead-magnets`, `link-building`, `onboarding`, `programmatic-seo`, `schema`, `seo-audit`, `social` (from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), MIT) and `humanizer` (Siqi Chen, MIT). Copied unchanged so they can be re-synced with upstream. They read product context from `.claude/product-marketing.md` if it exists, otherwise they ask; pointing them at `.claude/growth.md` works too.
+`ai-seo`, `community-marketing`, `competitor-profiling`, `competitors`, `content-strategy`, `copy-editing`, `copywriting`, `cro`, `directory-submissions`, `emails`, `free-tools`, `lead-magnets`, `link-building`, `onboarding`, `programmatic-seo`, `schema`, `seo-audit`, `social` (from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), MIT) and `humanizer` (Siqi Chen, MIT). Copied unchanged so they can be re-synced with upstream. They read product context from `.agents/product-marketing.md` (template in `templates/product-marketing.md`), otherwise they ask.
 
 ### Product agents
 
@@ -63,12 +63,13 @@ Validate before installing: `claude plugin validate /path/to/saas-growth-kit`.
 ## Setup
 
 1. In the project: `mkdir -p .claude && cp ${plugin}/templates/growth.md .claude/growth.md`, fill it in. `examples/nuzzlo-growth.md` is a filled-in sample.
-2. Make sure the leads dir (default `leads/`) is gitignored. Skills refuse to run if it is not.
-3. Copy `examples/gosom-rules-pet-sitters.json` to the project and edit the regexes for your ICP (chains, categories to drop, max reviews). Point to it in growth.md.
-4. Copy `skills/find-leads/references/areas-template.md` to `<leads dir>/areas.md` and fill in your priority areas.
-5. Connect the mail MCP (`claude mcp add ...`, then `/mcp` to authenticate) and Exa; connect Buffer if you use social.
-6. Social: write your own renderer or leave "Image render command" empty (skills then produce copy and specs only). Set `R2_BUCKET` and `R2_PUBLIC_BASE` if you use `publish.mjs upload`.
-7. Try `find-leads` on one small area first, read the CSV, then `outreach` on a batch of 3-5.
+2. Marketing context: `mkdir -p .agents && cp ${plugin}/templates/product-marketing.md .agents/product-marketing.md`, or ask Claude to auto-draft it from the repo and correct the draft. `examples/nuzzlo-product-marketing.md` is a filled-in sample.
+3. Make sure the leads dir (default `leads/`) is gitignored. Skills refuse to run if it is not.
+4. Copy `examples/gosom-rules-pet-sitters.json` to the project and edit the regexes for your ICP (chains, categories to drop, max reviews). Point to it in growth.md.
+5. Copy `skills/find-leads/references/areas-template.md` to `<leads dir>/areas.md` and fill in your priority areas.
+6. Connect the mail MCP (`claude mcp add ...`, then `/mcp` to authenticate) and Exa; connect Buffer if you use social.
+7. Social: write your own renderer or leave "Image render command" empty (skills then produce copy and specs only). Set `R2_BUCKET` and `R2_PUBLIC_BASE` if you use `publish.mjs upload`.
+8. Try `find-leads` on one small area first, read the CSV, then `outreach` on a batch of 3-5.
 
 ## Notes
 
