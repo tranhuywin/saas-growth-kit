@@ -1,0 +1,7 @@
+{
+  "chain": "pet gal|fetch!|camp bow wow|pet paradise|pet butler|doodycalls|wag!|dogtopia|petsmart|petco",
+  "not_in_home": "boarding|kennel|daycare|day care|resort|ranch|train|groom|veterinar|animal hospital|store|supply|shelter|rescue|hotel|waste|poop|pooper|photograph|bakery|transport|park",
+  "max_reviews": 150,
+  "social_hosts": "instagram|facebook|rover|linktr|google|business\\.site",
+  "free_mail": "@(gmail|yahoo|hotmail|outlook|icloud|aol|msn|live|comcast|me)\\."
+}

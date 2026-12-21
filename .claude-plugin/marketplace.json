@@ -1,0 +1,14 @@
+{
+  "name": "saas-growth-kit-local",
+  "owner": {
+    "name": "Winston"
+  },
+  "plugins": [
+    {
+      "name": "saas-growth-kit",
+      "source": "./",
+      "description": "Find leads, outreach, inbox triage, customer requests and social autopost for micro-SaaS."
+    }
+  ],
+  "description": "Local marketplace for the saas-growth-kit plugin."
+}
