@@ -40,8 +40,8 @@ Real values from the project the skills were built in. Copy the structure, not t
 ## Mail provider
 - Provider: zoho
 - MCP server name: `zoho-mail` (local scope, only on the founder's machine)
-- Account id: `me` (real id `1705288000000008001`)
-- Folder ids: Inbox `1705288000000008007`, Sent `1705288000000008011`; Outbox and Spam via `ZohoMail_list_folders`
+- Account id: `me`
+- Folder ids: read once with `ZohoMail_list_folders` (Inbox, Sent, Outbox, Spam) and paste here in the project's private copy
 - Daily send cap: 30 until Zoho Free's real limit is checked
 - Never use for cold email: Resend (the app's transactional provider: login codes and booking mail)
 
