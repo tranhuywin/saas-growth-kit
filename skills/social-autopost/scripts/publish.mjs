@@ -121,6 +121,33 @@ async function bufferGraphQL(query, variables = {}) {
   return json.data;
 }
 
+/** Buffer rejects videos given by URL, so the file goes to Buffer's own storage. Returns the asset id. */
+async function uploadVideoToBuffer(localFile, channelId) {
+  const { channel } = await bufferGraphQL(
+    `query GetChannelOrg($id: ChannelId!) { channel(input: { id: $id }) { organizationId } }`,
+    { id: channelId },
+  );
+  const body = fs.readFileSync(path.resolve(localFile));
+  if (body.length > 100 * 1024 * 1024) throw new Error("Video is over 100 MB, the limit for a single upload request");
+  const base64 = (value) => Buffer.from(value).toString("base64");
+  const res = await fetch("https://uploads.buffer.com/uploads", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${loadDevVarsToken()}`,
+      "Tus-Resumable": "1.0.0",
+      "Content-Type": "application/offset+octet-stream",
+      "Upload-Length": String(body.length),
+      "Upload-Metadata": `filename ${base64(path.basename(localFile))},organizationId ${base64(channel.organizationId)}`,
+    },
+    body,
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Buffer upload failed (${res.status}): ${text}`);
+  const asset = JSON.parse(text);
+  if (asset.status !== "ready") throw new Error(`Buffer asset ${asset.id} is ${asset.status}; retry with --asset-id ${asset.id}`);
+  return asset.id;
+}
+
 async function listChannels() {
   const accountData = await bufferGraphQL(`
     query GetOrganizations {
@@ -213,6 +240,10 @@ async function main() {
     return;
   }
 
+  function isVideoPost(flags) {
+    return Boolean(flags["asset-id"]) || /\.mp4$/i.test(flags.file || "");
+  }
+
   /**
    * Buffer metadata per platform. Instagram and Threads do not make links in the caption clickable,
    * so the destination URL goes in the first comment (Instagram) or a link attachment (Threads).
@@ -225,9 +256,10 @@ async function main() {
     if (platform === "instagram") {
       return {
         instagram: {
-          type: "post",
+          type: isVideoPost(flags) ? "reel" : "post",
           shouldShareToFeed: true,
           ...(flags["first-comment"] ? { firstComment: flags["first-comment"] } : {}),
+          ...(flags["ai-generated"] ? { isAiGenerated: true } : {}),
         },
       };
     }
@@ -260,8 +292,21 @@ async function main() {
         process.exit(1);
       }
     }
-    const imageUrl = flags["image-url"] || uploadToR2(flags.file, flags.slug || flags.file, flags).publicUrl;
-    const mode = flags.mode || "addToQueue";
+    const isVideo = isVideoPost(flags);
+    if (isVideo && platform !== "instagram") {
+      console.error("Video posts are supported for --platform instagram only");
+      process.exit(1);
+    }
+    const imageUrl = isVideo
+      ? null
+      : flags["image-url"] || uploadToR2(flags.file, flags.slug || flags.file, flags).publicUrl;
+    const assetId = isVideo ? flags["asset-id"] || (await uploadVideoToBuffer(flags.file, flags.channel)) : null;
+    const coverMs = flags["cover-ms"] ? Number(flags["cover-ms"]) : null;
+    const asset = isVideo
+      ? { video: { id: assetId, ...(coverMs === null ? {} : { metadata: { thumbnailOffset: coverMs } }) } }
+      : { image: { url: imageUrl } };
+    const asDraft = flags.mode === "saveToDraft";
+    const mode = asDraft ? "addToQueue" : flags.mode || "addToQueue";
 
     const data = await bufferGraphQL(
       `
@@ -288,30 +333,31 @@ async function main() {
           text: flags.text,
           schedulingType: "automatic",
           mode,
+          ...(asDraft ? { saveToDraft: true } : {}),
           ...(flags["scheduled-at"] ? { dueAt: flags["scheduled-at"] } : {}),
-          assets: [{ image: { url: imageUrl } }],
+          assets: [asset],
           metadata: platformMetadata(platform, flags),
         },
       },
     );
 
     const result = data?.createPost;
-    if (result?.__typename === "MutationError") {
-      throw new Error(`Buffer createPost failed: ${result.message}`);
+    if (!result?.post) {
+      throw new Error(`Buffer createPost failed: ${result?.__typename}: ${result?.message}${assetId ? ` (retry with --asset-id ${assetId})` : ""}`);
     }
 
     appendLog({
       platform,
       url: flags.url || null,
       title: flags.title || null,
-      imageUrl,
+      ...(isVideo ? { assetId } : { imageUrl }),
       postId: result?.post?.id || null,
       dueAt: result?.post?.dueAt || null,
       board: flags.board || null,
       via: "buffer-graphql",
     });
 
-    console.log(JSON.stringify({ ok: true, imageUrl, post: result?.post }));
+    console.log(JSON.stringify({ ok: true, imageUrl, assetId, post: result?.post }));
     return;
   }
 

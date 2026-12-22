@@ -65,6 +65,7 @@ Same flow, different shape:
 | Channel | Image | Text | Link | Command |
 |---|---|---|---|---|
 | Instagram | 1080x1350 | caption 125-300 chars, benefit first, 3-5 niche hashtags at the end | links in captions are not clickable: write "link in bio", put the URL in `--first-comment` | `post --platform instagram --channel <ID> --text "..." --first-comment "<URL>"` |
+| Instagram Reel | 1080x1920 MP4 (make it with `short-video`) | same as Instagram | same as Instagram | `post --platform instagram --channel <ID> --file <mp4> --cover-ms <ms> --text "..." --first-comment "<URL>"` (uploads to Buffer, no R2); add `--ai-generated` when the voice is synthetic; `--first-comment` needs a paid Buffer plan |
 | Threads | 1080x1350 | under 500 chars, conversational, max 1 topic | `--url` becomes a link card | `post --platform threads --channel <ID> --text "..." --url "<URL>"` |
 | TikTok | 1080x1350 (photo post) | short `--title`, 1-2 sentences + 3 hashtags | no link: print the domain on the image | `post --platform tiktok --channel <ID> --title "..." --text "..."` |
 
