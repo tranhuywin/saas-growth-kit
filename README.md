@@ -1,6 +1,6 @@
 # saas-growth-kit
 
-A Claude Code plugin that gives every new micro-SaaS project the same base: five growth skills, a set of marketing skills and three product agents. The growth skills and the designer agent were built and tested inside one product and generalized so one founder can reuse them across many.
+A Claude Code plugin that gives every new micro-SaaS project the same base: six growth skills, a set of marketing skills and three product agents. The growth skills and the designer agent were built and tested inside one product and generalized so one founder can reuse them across many.
 
 | Skill | What it does |
 |---|---|
@@ -9,6 +9,7 @@ A Claude Code plugin that gives every new micro-SaaS project the same base: five
 | `inbox-triage` | Read-only pass over the mailbox: classifies bounces, opt-outs, replies, support and billing mail, updates lead statuses, reports what needs action |
 | `customer-request` | Full loop for a customer email: check against the product, PM + BA review, founder decision, design, build, QA, ship, drafted reply. Includes a support/billing branch |
 | `social-autopost` | Picks pages, writes titles and descriptions, uploads images and queues posts to Pinterest / Instagram / Threads / TikTok through Buffer |
+| `short-video` | Films the real app on a local demo copy with sample data and renders a 9:16 MP4 (hook, headlines, tap sounds, end card) for TikTok / Reels / Shorts. The founder reviews and posts it |
 
 ### Marketing skills
 
@@ -56,8 +57,9 @@ Validate before installing: `claude plugin validate /path/to/saas-growth-kit`.
 | Exa MCP | `find-leads` | free tier is enough |
 | Zoho Mail MCP **or** Gmail connector | `outreach`, `inbox-triage`, `customer-request` | Zoho map is from real runs; the Gmail map is **untested** and Gmail has no known scheduled send |
 | Buffer (official MCP or `BUFFER_ACCESS_TOKEN`) | `social-autopost` | Free plan: 3 channels, 10 queued posts each |
-| Google Chrome | `find-leads` screenshots, project image renderers | headless, no extension needed |
-| Node 18+, Python 3, curl | scripts | no packages to install |
+| Google Chrome | `find-leads` screenshots, project image renderers, `short-video` | headless, no extension needed |
+| `ffmpeg` and Node 22.19+ | `short-video` | `video.mjs tools` installs HyperFrames, TabRetake and GSAP at pinned versions into `~/.cache/saas-growth-kit/video-tools` |
+| Node 18+, Python 3, curl | the other scripts | no packages to install |
 | Cloudflare `wrangler` (optional) | `publish.mjs upload` to R2 | only if images go to R2 |
 
 ## Setup
@@ -69,7 +71,8 @@ Validate before installing: `claude plugin validate /path/to/saas-growth-kit`.
 5. Copy `skills/find-leads/references/areas-template.md` to `<leads dir>/areas.md` and fill in your priority areas.
 6. Connect the mail MCP (`claude mcp add ...`, then `/mcp` to authenticate) and Exa; connect Buffer if you use social.
 7. Social: write your own renderer or leave "Image render command" empty (skills then produce copy and specs only). Set `R2_BUCKET` and `R2_PUBLIC_BASE` if you use `publish.mjs upload`.
-8. Try `find-leads` on one small area first, read the CSV, then `outreach` on a batch of 3-5.
+8. Video: build the project's video kit once (`skills/short-video/references/video-kit.md`) and fill in the Video section of growth.md.
+9. Try `find-leads` on one small area first, read the CSV, then `outreach` on a batch of 3-5.
 
 ## Notes
 
@@ -79,4 +82,4 @@ Validate before installing: `claude plugin validate /path/to/saas-growth-kit`.
 
 ## Cost
 
-All free tiers: Docker and gosom (free, open source), Exa free tier, Zoho Mail Free or a Gmail account, Buffer Free, Cloudflare R2 free tier, headless Chrome. The only paid things are your model usage and whatever your own product already costs.
+All free tiers: Docker and gosom (free, open source), Exa free tier, Zoho Mail Free or a Gmail account, Buffer Free, Cloudflare R2 free tier, headless Chrome, HyperFrames and TabRetake (open source, rendered locally). The only paid things are your model usage and whatever your own product already costs.

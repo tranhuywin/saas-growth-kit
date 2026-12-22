@@ -75,6 +75,15 @@ Keep secrets out of this file: name the env var or file path where a secret live
 - Brand rules for images (fonts, colours, what is forbidden):
 - Out of scope: paid ads. The founder runs those in the ad platform.
 
+## Video
+- Video kit: `.claude/growth/video/` (what goes in it: the plugin's `skills/short-video/references/video-kit.md`). Empty = the short-video skill offers to build it.
+- Build the demo copy (command):
+- Start the demo server (preview server name or command, and port):
+- Seed steps (sample data; how to get past sign-in):
+- Order to record the template's stories in:
+- Claims allowed on screen and where each one is checked in the code:
+- Extra brand rules for motion:
+
 ## Billing
 - Provider: `creem` / `stripe` / `none`
 - How to look up a customer, read-only (exact commands; SELECT / GET only):

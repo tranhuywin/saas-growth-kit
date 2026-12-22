@@ -99,6 +99,15 @@ Real values from the project the skills were built in. Copy the structure, not t
 - Brand rules: "Key tags" design system (`docs/design-system.md`, `docs/DESIGN.md`); font Archivo Variable; never draw dogs, cats, paw prints or hearts; never use tag-gold `#e3b23c` for text, stamp text is ink `#1f2420`; sentence-case headlines.
 - Out of scope: paid ads (TikTok Ads etc.): the founder decides budget and clicks.
 
+## Video
+- Video kit: `.claude/growth/video/` (`setup.sh`, `project.mjs`, `template/`)
+- Build the demo copy: `.claude/growth/video/setup.sh <plugin>/skills/short-video/assets/touch-dot.css` (exports `HEAD` to `~/.cache/nuzzlo-video/app`, new database and keys each run; stop the server first)
+- Start the demo server: preview server `nuzzlo-video`, port 5199
+- Seed steps: `video.mjs seed`, read the 6-digit code in the server log ("is your Nuzzlo code"), then `video.mjs seed <code>`
+- Order to record the template's stories in: `book`, `accept`, `card`, then `shot <slug> owner`
+- Claims allowed on screen: "Free for up to 10 clients" = `FREE_CLIENT_LIMIT` in `app/lib/plan.ts`
+- Extra brand rules for motion: pegboard background, manila headlines, Archivo; cut before the "Report published" screen, it shows a local URL. Sample people: Riley Parker (sitter), Nora Hill (client), Biscuit (dog).
+
 ## Billing
 - Provider: creem
 - Lookup, read-only:

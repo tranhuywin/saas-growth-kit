@@ -1,0 +1,14 @@
+
+/* Append to the demo copy's global CSS: the recorder's arrow cursor becomes a touch dot. */
+#__tabretake_cursor {
+  width: 44px !important;
+  height: 44px !important;
+  margin: -20px 0 0 -20px !important;
+  border-radius: 9999px !important;
+  background: rgb(31 36 32 / 0.28) !important;
+  border: 3px solid rgb(255 255 255 / 0.9) !important;
+  box-shadow: 0 2px 8px rgb(8 24 64 / 0.35) !important;
+}
+#__tabretake_cursor svg {
+  display: none !important;
+}

@@ -1,0 +1,7 @@
+{
+  "start": 3,
+  "segments": [
+    { "story": "example", "tap": "Get started", "before": 1, "duration": 3 },
+    { "story": "example", "tap": "Save", "before": 1, "duration": 3 }
+  ]
+}
