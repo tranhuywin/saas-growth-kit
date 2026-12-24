@@ -33,9 +33,11 @@ Run it in the background (~10 s per query). Then filter:
 python3 -I $S/gosom_filter.py "$W/results.csv" "<full region name, or ->" --rules <rules file from growth.md> > cands.tsv 2> drop.txt
 ```
 
-The rules file drops chains, categories outside the ICP and over-sized businesses (see `${CLAUDE_PLUGIN_ROOT}/examples/gosom-rules-pet-sitters.json`); the script also drops out-of-region and in-batch duplicates and logs every drop with a reason to `drop.txt`. Listings with no address are kept (home-based businesses hide it). Emails are kept only if free-mail or on the business's own domain, never the web designer's.
+The rules file drops chains, categories outside the ICP, over-sized businesses and, with `max_review_age_years`, listings whose most recent review is that old (see `${CLAUDE_PLUGIN_ROOT}/examples/gosom-rules-pet-sitters.json`); the script also drops out-of-region and in-batch duplicates and logs every drop with a reason to `drop.txt`. Listings with no address are kept (home-based businesses hide it). Emails are kept only if free-mail or on the business's own domain, never the web designer's.
 
-Each `cands.tsv` row: name, town, rating (reviews), website, email, social links, Maps link, phone.
+Each `cands.tsv` row: name, town, rating (reviews, last review age), website, email, social links, Maps link, phone.
+
+The last review age is the only automatic sign that a business is still trading. Maps shows up to five "most relevant" reviews, so with more than five reviews an old date is a strong hint, not proof; a recent date is certain. Listings with no dated review, and leads that come from Exa, have no such sign: see Rank.
 
 If Docker will not run, stop and give the founder the exact error (usually Docker Desktop is closed). Do not scan Maps with a browser: it is slow, hits CAPTCHAs and returns 10-12 results per page.
 
@@ -96,6 +98,8 @@ Open the site before ranking anyone P1: automated reading is optimistic (in one 
 | **P2** | OK website, no competitor software or online booking, at least one channel |
 | **Drop** | Uses competitor software, good site with booking, phone only, chain/franchise, outside the ICP, excluded region |
 
+Still trading: a lead with no review in the last two years and no dated sign on its own site (a post, a price list or a copyright year from the last two years) is ranked P2 at most, with "chưa rõ còn hoạt động" (not known to be trading) in `Lý do`. A social handle is not a sign: the pages are never opened, so nobody has seen when it last posted. A lead whose only channel is a social account goes to the founder to open by hand before any message.
+
 Only P1 and P2 go in the main file; record drop reasons in the summary. If growth.md has a deliverability/region exclusion (e.g. UK), still list the lead but flag it so outreach skips it.
 
 ### 7. Write the CSV
@@ -111,7 +115,7 @@ Only P1 and P2 go in the main file; record drop reasons in the summary. If growt
 | `Chất lượng web` | web quality grade |
 | `Website`, `Email`, `Instagram`, `Facebook` | contact data |
 | `Kênh liên hệ đề xuất` | suggested channel |
-| `Đánh giá Google` | Google rating |
+| `Đánh giá Google` | Google rating, review count and last review age, as in `cands.tsv` |
 | `Quy mô` | size notes (solo / team) |
 | `Link Maps` | Maps link |
 | `Trạng thái` | status, `mới` (new) on creation |
@@ -153,7 +157,8 @@ Finish by updating the "Scanned" table in `<leads dir>/areas.md` (area, listings
 - Maps "limited view" returns 10-12 results and will not scroll: change keyword or town for more.
 - The email regex catches font-file and template addresses; `scan-site.sh` filters the known ones, add new ones when you see them.
 - Wix/GoDaddy sites read as zero first-person sentences via curl; re-read via `web_fetch_exa`.
-- A prospect with no website but a small active Instagram is often the best P1: the product page belongs in their bio link.
+- A prospect with no website but a small active Instagram is often the best P1: the product page belongs in their bio link. "Active" has to be seen by the founder: several handles taken from old sites last posted years ago.
+- One lead with ten reviews, all two years old, bounced on the first email: check the last review age before ranking.
 - `dedupe.py` only reads the main leads dir: a file parked in a worktree's leads dir is not counted as a duplicate until moved.
 - The in-app browser throttles when hidden and Google Search hits CAPTCHAs: this skill deliberately uses gosom, curl, Exa and headless Chrome.
 - Edit CSVs only with `update_csv.py`: a hand-written script once truncated a file by opening it for write before validating rows.

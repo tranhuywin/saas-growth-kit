@@ -11,10 +11,13 @@ Rules file (JSON, all keys optional; see examples/gosom-rules-pet-sitters.json):
   chain         regex matched against the business name (franchises, chains)
   not_in_home   regex matched against the Maps category (categories that are not your ICP)
   max_reviews   drop listings with more reviews than this (0 or missing = off)
+  max_review_age_years
+                drop listings whose most recent review shown is this many years old
+                or older (0 or missing = off); listings with no dated review are kept
   social_hosts  regex for hosts that are not a real website (instagram, linktr...)
   free_mail     regex for free mailbox providers whose addresses are kept
 
-Output columns: name, town, rating (reviews), website, email, social links, Maps link, phone.
+Output columns: name, town, rating (reviews, last review age), website, email, social links, Maps link, phone.
 Dropped rows go to stderr as "DROP<TAB>reason<TAB>name<TAB>category".
 """
 
@@ -51,6 +54,8 @@ NOT_IN_HOME = rx("not_in_home")
 SOCIAL_HOST = rx("social_hosts", DEFAULT_SOCIAL_HOST)
 FREE_MAIL = rx("free_mail", DEFAULT_FREE_MAIL)
 MAX_REVIEWS = int(rules.get("max_reviews") or 0)
+MAX_REVIEW_AGE_MONTHS = 12 * int(rules.get("max_review_age_years") or 0)
+MONTHS_PER_UNIT = {"day": 0, "week": 0, "month": 1, "year": 12}
 
 
 def domain(url: str) -> str:
@@ -70,6 +75,24 @@ def own_emails(raw: str, site: str) -> list[str]:
     return list(dict.fromkeys(e for e in found if FREE_MAIL.search(e) or same_site(e)))
 
 
+def newest_review(raw: str) -> tuple[int, str] | None:
+    """Age in months and Google's wording ("2 years ago") of the most recent review in the listing.
+
+    Maps shows up to five "most relevant" reviews, so a business with more reviews than that
+    may have a newer one; a recent date is certain, an old one is a strong hint.
+    """
+    newest = None
+    for review in json.loads(raw or "null") or []:
+        m = re.search(r"(an?|\d+) (day|week|month|year)s? ago", review.get("When") or "")
+        if not m:
+            continue
+        count = 1 if m[1] in ("a", "an") else int(m[1])
+        months = count * MONTHS_PER_UNIT[m[2]]
+        if newest is None or months < newest[0]:
+            newest = (months, m[0])
+    return newest
+
+
 region = args.region.lower()
 seen: set[str] = set()
 out = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
@@ -78,12 +101,15 @@ with open(args.results, encoding="utf-8", newline="") as f:
         name, site = r["title"], r["website"]
         reviews = int(r["review_count"] or 0)
         addr = json.loads(r["complete_address"] or "{}")
+        last_review = newest_review(r.get("user_reviews", ""))
         if CHAIN and CHAIN.search(name):
             reason = "chain"
         elif NOT_IN_HOME and NOT_IN_HOME.search(r["category"]):
             reason = "not-in-home"
         elif MAX_REVIEWS and reviews > MAX_REVIEWS:
             reason = f">{MAX_REVIEWS} reviews"
+        elif MAX_REVIEW_AGE_MONTHS and last_review and last_review[0] >= MAX_REVIEW_AGE_MONTHS:
+            reason = f"last review {last_review[1]}"
         elif args.region != "-" and addr.get("state") and addr["state"].lower() != region:
             reason = "out of region"
         else:
@@ -97,8 +123,11 @@ with open(args.results, encoding="utf-8", newline="") as f:
             continue
         seen.add(key)
         town = addr.get("city", "")
+        rating = f'{float(r["review_rating"] or 0):.1f} ({reviews})'
+        if last_review:
+            rating += f", last review {last_review[1]}"
         social = " ".join(re.findall(r"https?://[^\s\"',\]]+", r["social_links"] or ""))
         out.writerow([
-            name, town, f'{float(r["review_rating"] or 0):.1f} ({reviews})', site,
+            name, town, rating, site,
             " ".join(own_emails(r["emails"], site)), social, r["link"], r["phone"],
         ])
