@@ -1,6 +1,6 @@
 ---
 name: social-autopost
-description: Pick pages of the product's site, write search-friendly titles and descriptions without AI tells, produce on-brand images, upload them for Buffer to fetch, and queue posts for Pinterest, Instagram, Threads or TikTok through Buffer (MCP or GraphQL API), with a duplicate log. Use when the founder says create pins, post to Pinterest/Instagram/TikTok, fill the Buffer queue for the week, run social marketing, or promote pages of the site. Out of scope: paid ads of any kind, creating social accounts, replying to comments.
+description: Pick pages of the product's site, write search-friendly titles and descriptions without AI tells, produce on-brand images, upload them for Buffer to fetch, and queue posts for Pinterest, Instagram, Facebook, Threads or TikTok through Buffer (MCP or GraphQL API), with a duplicate log. Use when the founder says create pins, post to Pinterest/Instagram/Facebook/TikTok, fill the Buffer queue for the week, run social marketing, or promote pages of the site. Out of scope: paid ads of any kind, creating social accounts, replying to comments.
 ---
 
 # Social autopost
@@ -66,10 +66,11 @@ Same flow, different shape:
 |---|---|---|---|---|
 | Instagram | 1080x1350 | caption 125-300 chars, benefit first, 3-5 niche hashtags at the end | links in captions are not clickable: write "link in bio", put the URL in `--first-comment` | `post --platform instagram --channel <ID> --text "..." --first-comment "<URL>"` |
 | Instagram Reel | 1080x1920 MP4 (make it with `short-video`) | same as Instagram | same as Instagram | `post --platform instagram --channel <ID> --file <mp4> --cover-ms <ms> --text "..." --first-comment "<URL>"` (uploads to Buffer, no R2); add `--ai-generated` when the voice is synthetic; `--first-comment` needs a paid Buffer plan |
+| Facebook Reel | the same MP4 as the Instagram Reel | same caption as Instagram | no link on a Reel | `post --platform facebook --channel <ID> --file <mp4> --cover-ms <ms> --text "..."`; after the Instagram post, pass `--asset-id <id>` from its output in place of `--file` to skip a second upload |
 | Threads | 1080x1350 | under 500 chars, conversational, max 1 topic | `--url` becomes a link card | `post --platform threads --channel <ID> --text "..." --url "<URL>"` |
 | TikTok | 1080x1350 (photo post) | short `--title`, 1-2 sentences + 3 hashtags | no link: print the domain on the image | `post --platform tiktok --channel <ID> --title "..." --text "..."` |
 
-Every command also takes `--file <png>` (or `--image-url`) and `--mode addToQueue`. Write a separate post per channel for the same URL; never reuse one caption. Run `channels` first: no connected channel means stop and tell the founder to create the account and connect it in Buffer (this skill never creates accounts). Buffer schema fields were checked for Instagram (`type`, `shouldShareToFeed`, `firstComment`), Threads (`type`, `linkAttachment{url}`) and TikTok (`title`), but a first real post on each channel was not tried: the first time use `--mode saveToDraft`, inspect the draft in Buffer, then use `addToQueue`.
+Every command also takes `--file <png>` (or `--image-url`) and `--mode addToQueue`. Write a separate post per channel for the same URL; never reuse one caption. Run `channels` first: no connected channel means stop and tell the founder to create the account and connect it in Buffer (this skill never creates accounts). Buffer schema fields were checked for Instagram (`type`, `shouldShareToFeed`, `firstComment`), Facebook (`type` post, reel or story, `linkAttachment{url}`, `firstComment`; Reels were posted for real), Threads (`type`, `linkAttachment{url}`) and TikTok (`title`), but a first real post on each channel was not tried: the first time use `--mode saveToDraft`, inspect the draft in Buffer, then use `addToQueue`.
 
 ## Buffer setup (once)
 

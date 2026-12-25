@@ -21,7 +21,7 @@
  *   # 2) List connected Buffer channels and Pinterest boards:
  *   publish.mjs channels
  *
- *   # 3) Upload + queue a post via Buffer's GraphQL API (--platform pinterest|instagram|threads|tiktok):
+ *   # 3) Upload + queue a post via Buffer's GraphQL API (--platform pinterest|instagram|facebook|threads|tiktok):
  *   publish.mjs post --platform pinterest --file leads/social/pins/my-pin.png --channel <ID> \
  *     --board <BOARD_SERVICE_ID> --title "..." --text "..." --url "https://example.com/page" --mode addToQueue
  *
@@ -248,6 +248,7 @@ async function main() {
    * Buffer metadata per platform. Instagram and Threads do not make links in the caption clickable,
    * so the destination URL goes in the first comment (Instagram) or a link attachment (Threads).
    * TikTok via Buffer takes images as a photo post; title is optional.
+   * A Facebook video goes out as a Reel; an image post can carry the destination URL as a link attachment.
    */
   function platformMetadata(platform, flags) {
     if (platform === "pinterest") {
@@ -260,6 +261,15 @@ async function main() {
           shouldShareToFeed: true,
           ...(flags["first-comment"] ? { firstComment: flags["first-comment"] } : {}),
           ...(flags["ai-generated"] ? { isAiGenerated: true } : {}),
+        },
+      };
+    }
+    if (platform === "facebook") {
+      return {
+        facebook: {
+          type: isVideoPost(flags) ? "reel" : "post",
+          ...(flags.url && !isVideoPost(flags) ? { linkAttachment: { url: flags.url } } : {}),
+          ...(flags["first-comment"] ? { firstComment: flags["first-comment"] } : {}),
         },
       };
     }
@@ -279,11 +289,12 @@ async function main() {
     const required = {
       pinterest: ["channel", "board", "title", "text", "url"],
       instagram: ["channel", "text"],
+      facebook: ["channel", "text"],
       threads: ["channel", "text"],
       tiktok: ["channel", "text"],
     }[platform];
     if (!required) {
-      console.error(`Unknown --platform ${platform} (pinterest|instagram|threads|tiktok)`);
+      console.error(`Unknown --platform ${platform} (pinterest|instagram|facebook|threads|tiktok)`);
       process.exit(1);
     }
     for (const req of required) {
@@ -293,8 +304,8 @@ async function main() {
       }
     }
     const isVideo = isVideoPost(flags);
-    if (isVideo && platform !== "instagram") {
-      console.error("Video posts are supported for --platform instagram only");
+    if (isVideo && platform !== "instagram" && platform !== "facebook") {
+      console.error("Video posts are supported for --platform instagram and facebook only");
       process.exit(1);
     }
     const imageUrl = isVideo
