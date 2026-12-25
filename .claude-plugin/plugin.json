@@ -1,6 +1,6 @@
 {
   "name": "saas-growth-kit",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Reusable base for micro-SaaS founders: growth skills (find leads, cold outreach, inbox triage, customer requests, social autopost, short videos), marketing skills (copy, SEO, CRO, emails, content, social) and product agents (Product Manager, Business Strategist, Product Designer). Project facts live in .claude/growth.md.",
   "author": {
     "name": "Winston"

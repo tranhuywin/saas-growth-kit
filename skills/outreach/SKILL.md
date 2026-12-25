@@ -20,12 +20,13 @@ Each lead in `<leads dir>/prospects/<area>-*.csv` gets one first email, FU1 on b
 1. Run `inbox-triage` so CSV statuses are current.
 2. Read growth.md Copy rules and Outreach copy. Run any copy skills it names over the draft (no AI tells, no long dashes, nothing on the banned list).
 3. Build the **do-not-send list**: every email with `opt-out` or `bounce` in the status column of **any** CSV under the leads dir. An opt-out in one area applies to all areas.
+4. Build the **cold list**: every lead that shows no sign of still trading. A row is cold when its status contains `nguội` (cold, written by a review check), or when its `Đánh giá Google` cell ends in `last review N years ago` with N of 2 or more. Cold leads get no first email and no follow-up. `a year ago` and rows with no review date are not cold.
 
 ## 1. Pick leads
 
-From `<leads dir>/prospects/<area>-*.csv` take rows where priority is P1 or P2, `Email` is filled, status is `mới` (new, nothing sent or scheduled) and the address is not on the do-not-send list.
+From `<leads dir>/prospects/<area>-*.csv` take rows where priority is P1 or P2, `Email` is filled, status is `mới` (new, nothing sent or scheduled) and the address is not on the do-not-send list or the cold list.
 
-Skip, and list the reason at the bottom of the send file: a region excluded in growth.md (UK is excluded: PECR needs prior consent; Canada and Australia are fine when the address is published by the business and the mail is relevant to their work); the site says no solicitation; the lead uses disqualifying software; anything else growth.md names (e.g. active on a marketplace you never mention).
+Skip, and list the reason at the bottom of the send file: a cold lead (give its last review age); a region excluded in growth.md (UK is excluded: PECR needs prior consent; Canada and Australia are fine when the address is published by the business and the mail is relevant to their work); the site says no solicitation; the lead uses disqualifying software; anything else growth.md names (e.g. active on a marketplace you never mention).
 
 ## 2. Draft the first email
 
@@ -87,7 +88,7 @@ When the batch is done, list the Outbox and match every address and time with th
 Run when the founder asks which batch is due, or says send FU for area X.
 
 1. Run `inbox-triage` first.
-2. Due leads: the first mail really went out (it is in Sent, not only the Outbox) 3 business days ago (FU1) or 7 (FU2), and the status is not `đã trả lời`, `opt-out` or `bounce`.
+2. Due leads: the first mail really went out (it is in Sent, not only the Outbox) 3 business days ago (FU1) or 7 (FU2), and the status is not `đã trả lời`, `opt-out` or `bounce`, and the lead is not on the cold list. A cold lead that already has a follow-up queued: name it to the founder, who pulls it.
 3. Draft from the FU templates in growth.md into `<leads dir>/fu<1|2>-<area>-YYYY-MM-DD.md`. Plain text, no new links beyond the sample link already sent.
 4. Founder says send: one reply per lead in the **same thread** (`reply_to_mail` on the first mail's id found in Sent by recipient and subject), signature on, original quoted, scheduled for the lead's morning as before.
 5. Update the CSV: `Trạng thái=FU1 <date>` or `FU2 <date>`.
