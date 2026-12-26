@@ -94,9 +94,9 @@ Real values from the project the skills were built in. Copy the structure, not t
 - Buffer access: official Buffer MCP (OAuth) or env var `BUFFER_ACCESS_TOKEN` in `.dev.vars`
 - Queue limit per channel: 10
 - Destination URL catalog: `examples/nuzzlo-social-urls.md` (copy it into the project, e.g. `docs/social-urls.md`)
-- Image render command: `node .claude/skills/social-autopost/scripts/render-pin.mjs --spec leads/social/specs/<slug>.json --out leads/social/pins/<slug>.png [--format ig]` (Nuzzlo-specific; templates `manila-tag`, `calculator-board`, `report-card`; not part of this plugin)
+- Image render command: `node .claude/growth/render-pin.mjs --spec leads/social/specs/<slug>.json --out leads/social/pins/<slug>.png [--format ig]` (templates `cover-checklist`, `figure-rows`, `visit-report`; spec examples in `.claude/growth/render-pin.md`)
 - Image storage: `R2_BUCKET=nuzzlo-media`, `R2_PUBLIC_BASE=https://nuzzlo.app/m`, `R2_KEY_PREFIX=pins`
-- Brand rules: "Key tags" design system (`docs/design-system.md`, `docs/DESIGN.md`); font Archivo Variable; never draw dogs, cats, paw prints or hearts; never use tag-gold `#e3b23c` for text, stamp text is ink `#1f2420`; sentence-case headlines.
+- Brand rules: visual system v2 (`docs/design/visual-system-v2.md` section 2, `docs/design/visual-system-v2-assets.md` sections 0 and 4; logo in `docs/design-system.md`); font Archivo Variable, width 125 only in the wordmark; never draw dogs, cats, paw prints or hearts, pet images are photos with a source and licence line in `leads/social/specs/SOURCES.md` (no AI images); manila only on price tags for service prices; sentence-case headlines.
 - Out of scope: paid ads (TikTok Ads etc.): the founder decides budget and clicks.
 
 ## Video
@@ -106,7 +106,7 @@ Real values from the project the skills were built in. Copy the structure, not t
 - Seed steps: `video.mjs seed`, read the 6-digit code in the server log ("is your Nuzzlo code"), then `video.mjs seed <code>`
 - Order to record the template's stories in: `book`, `accept`, `card`, then `shot <slug> owner`
 - Claims allowed on screen: "Free for up to 10 clients" = `FREE_CLIENT_LIMIT` in `app/lib/plan.ts`
-- Extra brand rules for motion: pegboard background, manila headlines, Archivo; cut before the "Report published" screen, it shows a local URL. Sample people: Riley Parker (sitter), Nora Hill (client), Biscuit (dog).
+- Extra brand rules for motion (`docs/design/visual-system-v2-assets.md` section 5): flat `page` background for app and text scenes, full-frame photo for opening, end and title frames, headlines in ink on `page` or on a `glass-light` plate, Archivo; cut before the "Report published" screen, it shows a local URL. Sample people: Riley Parker (sitter), Nora Hill (client), Biscuit (dog).
 
 ## Billing
 - Provider: creem
@@ -134,7 +134,7 @@ Real values from the project the skills were built in. Copy the structure, not t
 - Agents: `Product Manager`, `Business Strategist` (BA), `Product Designer`
 
 ## Design
-- Approved design system files: `docs/design-system.md` (logo, colours, Archivo font, contrast), `docs/DESIGN.md` (Key tags system), `docs/design/visual-system.md`, tokens in `app/app.css`. No hex in components; `brand-teal` never used for text. Every screen background is white paper; manila only on tags and pegboard buttons.
+- Approved design system: visual system v2, approved 2026-12-25. Rules, tokens and components: `docs/DESIGN.md`. Logo, photo sources and voice: `docs/design-system.md`. Which spec and contract covers a screen: `docs/design/visual-system.md`. Why each rule exists: `docs/design/visual-system-v2.md`; emails, tool outputs, Pins, video and brand images: `docs/design/visual-system-v2-assets.md`. Tokens in `app/app.css`. No hex in components. v2 in one line: Archivo at normal width, one accent (`accent`, blue), white cards on a light grey page, capsule buttons, manila only as the price tag, glass only over a photo.
 - Mobile-first (390px first).
 - Users:
   | User | Device & context | What they need from a screen |
