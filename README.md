@@ -10,7 +10,7 @@ A Claude Code plugin that gives every new micro-SaaS project the same base: seve
 | `customer-request` | Full loop for a customer email: check against the product, PM + BA review, founder decision, design, build, QA, ship, drafted reply. Includes a support/billing branch |
 | `social-autopost` | Picks pages, writes titles and descriptions, uploads images and queues posts to Pinterest / Instagram / Threads / TikTok through Buffer |
 | `short-video` | Films the real app on a local demo copy with sample data and renders a 9:16 MP4 (hook, headlines, tap sounds, end card) for TikTok / Reels / Shorts. The founder reviews and posts it |
-| `reel-loop` | One turn of a self-improving loop, started by hand (usually weekly): reads Reel numbers from Buffer, judges tests, updates a playbook, builds the next batch from stock clips with a voice, checks it and schedules it on Instagram and Facebook without an approval step |
+| `reel-loop` | One turn of a self-improving loop, started by hand (usually weekly): reads Reel numbers from Buffer, judges tests, updates a playbook, looks at which formats are going around, builds the next batch from stock clips (voice film, or one line on one uncut clip), checks it and schedules it on Instagram and Facebook without an approval step |
 
 ### Marketing skills
 

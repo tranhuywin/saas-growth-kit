@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * Build Reels from full-frame stock clips with a voice, stacked captions and a music bed.
+ * Build Reels from full-frame stock clips, in one of two shapes: many cuts with a voice, stacked captions and a
+ * music bed, or one uncut clip with one line of text and music only.
  *
  *   build-reel.mjs <slug|all> --films <films.json> [--no-render]
  *
- * Run from the project root (or set GROWTH_PROJECT_ROOT). films.json is an array of { slug, kind, track, voice, beats }:
- * see reel() for the shape and ../SKILL.md for how to write one. Output: <LEADS_DIR>/social/videos/<slug>/ with
+ * Run from the project root (or set GROWTH_PROJECT_ROOT). films.json is an array of { slug, kind, track, voice, beats }
+ * or { slug, track, line, note, clip, from, seconds, top }: see reel() and oneLine() for the shapes and ../SKILL.md
+ * for how to write one. Output: <LEADS_DIR>/social/videos/<slug>/ with
  * <slug>.mp4, sheet.png (2 frames a second), hook.png (the first 4 seconds) and meta.json { slug, hook, hookSeconds, seconds }.
  *
  * Project facts come from .claude/growth/reel-loop/config.json: `brand`, `music` and `clips`.
@@ -88,12 +90,7 @@ function trimSilence(wav) {
   fs.renameSync(tmp, wav);
 }
 
-/**
- * One Reel: `beats` are { say, clips: [{ clip, from }] }. The voice sets each beat's length; its clips share it evenly.
- * The first beat can be { hook: "line|*line" } in place of `say`: at most 6 words, spoken faster, every line on screen from frame 0.
- * `top` moves the last hook line (default 1010) when the lines would cover what the clip shows.
- */
-function reel({ slug, kind, track, voice, beats }) {
+function setup({ slug, track }) {
   const dir = path.join(VIDEOS, slug);
   const filmDir = path.join(dir, "film");
   const assets = path.join(filmDir, "assets");
@@ -101,6 +98,39 @@ function reel({ slug, kind, track, voice, beats }) {
   for (const [name, source] of Object.entries(SHARED)) fs.copyFileSync(source, path.join(assets, name));
   fs.writeFileSync(path.join(filmDir, "hyperframes.json"), JSON.stringify({ name: slug }));
   fs.copyFileSync(path.join(MUSIC, `${track}.mp3`), path.join(assets, "music.mp3"));
+  return { slug, dir, filmDir, assets };
+}
+
+/** Cuts part of a stock clip to a full 9:16 frame without sound. */
+function cutClip(clip, from, length, out) {
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(from), "-t", String(length), "-i", path.join(CLIPS, `${clip}.mp4`),
+    "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30", "-an", "-c:v", "libx264", "-crf", "16", "-g", "10", "-pix_fmt", "yuv420p", out]);
+}
+
+/** Writes the page hyperframes renders, and meta.json. */
+function writeFilm({ slug, dir, filmDir }, { css = "", body, tweens = [], total, hook, hookSeconds }) {
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><title>${esc(slug)}</title><style>${CSS}${css}</style></head><body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="${f(total)}" data-width="1080" data-height="1920" data-fps="30">
+${body.join("\n")}
+</div><script src="assets/gsap.min.js"></script><script>
+const tl=gsap.timeline({paused:true});
+${tweens.join("\n")}
+window.__timelines=window.__timelines||{};window.__timelines["root"]=tl;
+</script></body></html>`;
+  fs.writeFileSync(path.join(filmDir, "index.html"), html);
+  fs.writeFileSync(path.join(dir, "meta.json"), JSON.stringify({ slug, hook, hookSeconds, seconds: Number(f(total)) }, null, 2));
+  return { slug, dir, filmDir, total };
+}
+
+/**
+ * One Reel: `beats` are { say, clips: [{ clip, from }] }. The voice sets each beat's length; its clips share it evenly.
+ * The first beat can be { hook: "line|*line" } in place of `say`: at most 6 words, spoken faster, every line on screen from frame 0.
+ * `top` moves the last hook line (default 1010) when the lines would cover what the clip shows.
+ */
+function reel({ slug, kind, track, voice, beats }) {
+  const film = setup({ slug, track });
+  const { filmDir, assets } = film;
 
   const videos = [];
   const overlays = [];
@@ -131,8 +161,7 @@ function reel({ slug, kind, track, voice, beats }) {
     beat.clips.forEach((cut, n) => {
       shot += 1;
       const id = `c${shot}`;
-      execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(cut.from), "-t", String(each + 0.1), "-i", path.join(CLIPS, `${cut.clip}.mp4`),
-        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30", "-an", "-c:v", "libx264", "-crf", "16", "-g", "10", "-pix_fmt", "yuv420p", path.join(assets, `${id}.mp4`)]);
+      cutClip(cut.clip, cut.from, each + 0.1, path.join(assets, `${id}.mp4`));
       const start = at + n * each;
       // runs 0.05s into the next shot, which is drawn on top: rounded times otherwise leave one empty frame at a cut
       videos.push(`<video id="${id}" class="clip" src="assets/${id}.mp4" data-start="${f(start)}" data-duration="${f(each + 0.05)}" data-track-index="${shot}" muted playsinline></video>`);
@@ -174,23 +203,54 @@ function reel({ slug, kind, track, voice, beats }) {
     at += length;
   });
   const total = at;
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><title>${esc(slug)}</title><style>${CSS}</style></head><body>
-<div id="root" data-composition-id="root" data-start="0" data-duration="${f(total)}" data-width="1080" data-height="1920" data-fps="30">
-${videos.join("\n")}
-<div id="kind" class="kind clip" data-start="0" data-duration="${f(total)}" data-track-index="59">${esc(kind)}</div>
-${overlays.join("\n")}
-<audio id="music" src="assets/music.mp3" data-start="0" data-duration="${f(total)}" data-fade-out="1.2" data-volume="0.13"></audio>
-${audio.join("\n")}
-</div><script src="assets/gsap.min.js"></script><script>
-const tl=gsap.timeline({paused:true});
-${tweens.join("\n")}
-window.__timelines=window.__timelines||{};window.__timelines["root"]=tl;
-</script></body></html>`;
-  fs.writeFileSync(path.join(filmDir, "index.html"), html);
   const hook = (beats[0].hook ?? beats[0].say).replaceAll("*", "").replaceAll("|", " ");
-  fs.writeFileSync(path.join(dir, "meta.json"), JSON.stringify({ slug, hook, hookSeconds: Number(f(hookSeconds)), seconds: Number(f(total)) }, null, 2));
-  return { slug, dir, filmDir, total };
+  return writeFilm(film, {
+    body: [
+      videos.join("\n"),
+      `<div id="kind" class="kind clip" data-start="0" data-duration="${f(total)}" data-track-index="59">${esc(kind)}</div>`,
+      overlays.join("\n"),
+      `<audio id="music" src="assets/music.mp3" data-start="0" data-duration="${f(total)}" data-fade-out="1.2" data-volume="0.13"></audio>`,
+      audio.join("\n"),
+    ],
+    tweens,
+    total,
+    hook,
+    hookSeconds: Number(f(hookSeconds)),
+  });
+}
+
+/**
+ * One-line Reel: one uncut clip and one `line` of text ("First row|second row") on screen for the whole video, music only.
+ * `note` is a smaller second box under it. `top` moves the boxes (default 300) when they would cover what the clip shows.
+ */
+function oneLine({ slug, track, line, note, clip, from, seconds: total, top = 300 }) {
+  const film = setup({ slug, track });
+  const source = seconds(path.join(CLIPS, `${clip}.mp4`));
+  if (from + total > source) throw new Error(`${slug}: clip ${clip} is ${f(source)}s long, too short for from ${from} + seconds ${total}`);
+  cutClip(clip, from, total, path.join(film.assets, "c1.mp4"));
+  // the music is the only sound here, so it is brought to social loudness; the voiced shape keeps it as a quiet bed
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-t", String(total), "-i", path.join(MUSIC, `${track}.mp3`), "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", path.join(film.assets, "music.mp3")]);
+
+  const rows = line.split("|");
+  // TikTok's safe area narrows below y=840
+  const width = top + (rows.length + (note ? 2 : 0)) * 66 + 70 <= 840 ? 840 : 660;
+  const longest = Math.max(...rows.map((row) => row.length));
+  const size = Math.min(54, Math.floor((width - 72) / (longest * 0.5)));
+  const box = (attribute, text) => `<span ${attribute}>${text.split("|").map(esc).join("<br/>")}</span>`;
+  return writeFilm(film, {
+    css: `
+.line{position:absolute;left:120px;width:${width}px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.line span{max-width:100%;padding:24px 36px 28px;border-radius:33px;background:#fff;font-weight:700;line-height:1.2;letter-spacing:-.02em;text-align:left;box-shadow:0 6px 11px rgb(16 24 40/.06),0 66px 133px -33px rgb(16 24 40/.3)}
+.line .note{font-size:38px;font-weight:600}`,
+    body: [
+      `<video id="c1" class="clip" src="assets/c1.mp4" data-start="0" data-duration="${f(total)}" data-track-index="1" muted playsinline></video>`,
+      `<div id="line" class="line clip" style="top:${top}px" data-start="0" data-duration="${f(total)}" data-track-index="60">${box(`style="font-size:${size}px"`, line)}${note ? box('class="note"', note) : ""}</div>`,
+      `<audio id="music" src="assets/music.mp3" data-start="0" data-duration="${f(total)}" data-fade-out="1.2" data-volume="1"></audio>`,
+    ],
+    total,
+    hook: rows.join(" "),
+    hookSeconds: null,
+  });
 }
 
 function render({ slug, dir, filmDir, total }) {
@@ -211,7 +271,8 @@ const films = JSON.parse(fs.readFileSync(args[filmsAt + 1], "utf8"));
 const picked = args[0] === "all" ? films : films.filter((film) => film.slug === args[0]);
 if (!picked.length) throw new Error(`No film "${args[0]}". Known: ${films.map((film) => film.slug).join(", ")}`);
 for (const film of picked) {
-  const built = reel(film);
+  if (!film.line && !film.beats) throw new Error(`Film "${film.slug}" needs "line" or "beats"`);
+  const built = film.line ? oneLine(film) : reel(film);
   console.log(`${film.slug}: ${built.total.toFixed(1)}s`);
   if (!args.includes("--no-render")) render(built);
 }

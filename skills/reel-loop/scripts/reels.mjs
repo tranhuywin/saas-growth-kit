@@ -46,6 +46,8 @@ const SETTLED_MS = 48 * 60 * 60 * 1000;
 const MIN_PLAYS = 100;
 const MIN_REELS = 2;
 const MIN_DIFFERENCE = 0.15;
+// "voice" (or none): synthetic voice. "line": one joke or feeling, no claim. "caption": one line on screen, the sourced tip in the caption.
+const FORMATS = ["voice", "line", "caption"];
 
 if (!fs.existsSync(CONFIG_PATH)) {
   console.error(`Missing config: ${CONFIG_PATH}`);
@@ -254,15 +256,16 @@ function groupings(rows) {
       return r.hookSeconds <= 1.6 ? "<=1.6s" : ">1.6s";
     },
     length: (r) => {
-      if (r.seconds < 20) return "<20s";
+      if (r.seconds < 12) return "<12s";
+      if (r.seconds < 20) return "12-20s";
       return r.seconds <= 30 ? "20-30s" : ">30s";
     },
   };
 }
 
-// Watch time and stay % both move with length mechanically, so length is judged on views.
+// Watch time and stay % both move with length mechanically, so length and format (which changes length) are judged on views.
 const basisOf = (variable) =>
-  variable === "length"
+  variable === "length" || variable === "format"
     ? { key: "views", label: "median IG views" }
     : { key: "avgWatch", label: "avg watch time" };
 
@@ -438,8 +441,8 @@ function validate(entries, ledger, waiting) {
         const { size, hasAudio, duration } = probe(entry.file);
         if (size !== "1080x1920") fail(`video is ${size}, need 1080x1920`);
         if (!hasAudio) fail("video has no audio stream");
-        if (!(duration >= 8 && duration <= 60)) {
-          fail(`duration is ${duration}s, need 8 to 60`);
+        if (!(duration >= 5 && duration <= 60)) {
+          fail(`duration is ${duration}s, need 5 to 60`);
         }
         entry.seconds ??= Math.round(duration * 10) / 10;
       } catch {
@@ -455,8 +458,14 @@ function validate(entries, ledger, waiting) {
     }
     const url = /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|app|net|org|io|co)\b/i;
     if (url.test(entry.caption ?? "")) fail("caption contains a URL");
+    const format = entry.tags?.format;
+    if (format !== undefined && !FORMATS.includes(format)) {
+      fail(`tags.format must be one of ${FORMATS.join(", ")}`);
+    }
+    // A "line" Reel is a joke or a feeling and makes no claim to source.
     if (
       entry.kind === "audience" &&
+      format !== "line" &&
       !entry.sources?.some((s) => /^https?:\/\//.test(s))
     ) {
       fail("audience entry needs a source URL");
@@ -517,8 +526,10 @@ function publish(entry, platform) {
     ["--url", config.siteUrl],
     ["--mode", "customScheduled"],
     ["--scheduled-at", entry.dueAt],
-    // The voice is synthetic.
-    platform === "instagram" ? "--ai-generated" : [],
+    // Only the voiced format has a synthetic voice to disclose.
+    platform === "instagram" && (entry.tags?.format ?? "voice") === "voice"
+      ? "--ai-generated"
+      : [],
   ].flat();
   const out = execFileSync(process.execPath, args, {
     encoding: "utf8",
