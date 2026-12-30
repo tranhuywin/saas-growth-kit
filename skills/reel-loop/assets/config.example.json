@@ -1,0 +1,16 @@
+{
+  "channels": { "instagram": "<buffer channel id>", "facebook": "<buffer channel id>" },
+  "queueLimit": 10,
+  "slotsUtc": { "daily": "14:00", "extra": "00:00" },
+  "siteUrl": "https://example.com",
+  "brand": {
+    "name": "example",
+    "nameStyle": "font-weight:800",
+    "accent": "#1e4fa8",
+    "ink": "#171a1f",
+    "font": "path/to/font.woff2",
+    "mark": "path/to/white-logo.svg"
+  },
+  "music": ".claude/growth/video/music",
+  "clips": "leads/social/clips"
+}

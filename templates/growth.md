@@ -73,6 +73,7 @@ Keep secrets out of this file: name the env var or file path where a secret live
 - Image render command (project script that turns a JSON spec into a PNG; empty = skills only drafts copy and specs):
 - Image storage for Buffer to fetch: R2 bucket, public URL prefix, key prefix (`R2_BUCKET`, `R2_PUBLIC_BASE`, `R2_KEY_PREFIX`):
 - Brand rules for images (fonts, colours, what is forbidden):
+- Reel loop (the `reel-loop` skill): files in `.claude/growth/reel-loop/`. Reel mix, cadence and topics the loop must follow:
 - Out of scope: paid ads. The founder runs those in the ad platform.
 
 ## Video
