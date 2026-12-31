@@ -1,5 +1,6 @@
 leads/
 *.csv
+!skills/directory-submissions/references/submission-tracker-template.csv
 .dev.vars
 node_modules/
 .DS_Store
