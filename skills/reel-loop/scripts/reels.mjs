@@ -48,6 +48,8 @@ const MIN_REELS = 2;
 const MIN_DIFFERENCE = 0.15;
 // "voice" (or none): synthetic voice. "line": one joke or feeling, no claim. "caption": one line on screen, the sourced tip in the caption.
 const FORMATS = ["voice", "line", "caption"];
+const MAX_HASHTAGS = 5; // Instagram's cap per post since December 2025
+const CAPTION_PREVIEW = 125; // roughly what the feed shows before "more"; reports for Reels go from 55 to 140
 
 if (!fs.existsSync(CONFIG_PATH)) {
   console.error(`Missing config: ${CONFIG_PATH}`);
@@ -458,6 +460,10 @@ function validate(entries, ledger, waiting) {
     }
     const url = /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|app|net|org|io|co)\b/i;
     if (url.test(entry.caption ?? "")) fail("caption contains a URL");
+    const hashtags = entry.caption?.match(/#[\p{L}\p{N}_]+/gu) ?? [];
+    if (hashtags.length > MAX_HASHTAGS) {
+      fail(`caption has ${hashtags.length} hashtags, at most ${MAX_HASHTAGS}`);
+    }
     const format = entry.tags?.format;
     if (format !== undefined && !FORMATS.includes(format)) {
       fail(`tags.format must be one of ${FORMATS.join(", ")}`);
@@ -561,6 +567,14 @@ async function schedule(args) {
   }
   const entries = manifest.filter((entry) => !isDone(entry));
   const problems = validate(entries, ledger, waitingPosts(await fetchPosts()));
+  for (const { slug, caption } of entries) {
+    const { length } = (caption ?? "").trim().split("\n")[0];
+    if (length > CAPTION_PREVIEW) {
+      console.log(
+        `Warning: ${slug}: first caption line is ${length} characters, the feed shows about ${CAPTION_PREVIEW}`,
+      );
+    }
+  }
   if (problems.length) {
     console.error(`${problems.length} problem(s):`);
     for (const problem of problems) console.error(`- ${problem}`);
