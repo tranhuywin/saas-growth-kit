@@ -382,22 +382,18 @@ const freeCount = (waiting, platform) =>
 const isTaken = (time, waiting) =>
   waiting.some((p) => Math.abs(Date.parse(p.dueAt) - time) <= GAP_MS);
 
-// The next 7 days: the daily time on every day first, then the extra time on alternating days.
+// The next 7 days, both times on every day, earliest first: a full queue then has no thin days.
 function freeSlots(waiting) {
   const free = Math.min(...PLATFORMS.map((p) => freeCount(waiting, p)));
   const today = new Date().toISOString().slice(0, 10);
   const at = (day, clock) =>
     Date.parse(`${today}T${clock}:00Z`) + day * 24 * 60 * 60 * 1000;
-  const days = [1, 2, 3, 4, 5, 6, 7];
-  return [
-    ...days.map((day) => at(day, config.slotsUtc.daily)),
-    ...days
-      .filter((day) => day % 2)
-      .map((day) => at(day, config.slotsUtc.extra)),
-  ]
+  const { daily, extra } = config.slotsUtc;
+  return [1, 2, 3, 4, 5, 6, 7]
+    .flatMap((day) => [at(day, daily), at(day, extra)])
     .filter((time) => !isTaken(time, waiting))
-    .slice(0, Math.max(free, 0))
-    .sort((a, b) => a - b);
+    .sort((a, b) => a - b)
+    .slice(0, Math.max(free, 0));
 }
 
 async function slots() {

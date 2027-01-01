@@ -1,6 +1,6 @@
 ---
 name: reel-loop
-description: "Run one turn of the self-improving Reel loop for the project's Instagram and Facebook: read how the last Reels did, judge the running tests, update the playbook, write and render the next batch, check it, and schedule it through Buffer with no approval step. Remembers everything between runs. Use only when the founder types /reel-loop or says run or continue the Reel loop, usually once a week. Not for one single video (short-video), image posts or Pins (social-autopost), or scripts alone (social)."
+description: "Run one turn of the self-improving Reel loop for the project's Instagram and Facebook: read how the last Reels did, judge the running tests, update the playbook, write and render the next batch, check it, and schedule it through Buffer with no approval step. Remembers everything between runs. Use only when the founder types /reel-loop or says run or continue the Reel loop, usually once or twice a week. Not for one single video (short-video), image posts or Pins (social-autopost), or scripts alone (social)."
 ---
 
 # Reel loop
